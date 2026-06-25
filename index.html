@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEURO-PSYCH AI - Psychological Expert System</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s, color 0.3s; }
+        .font-tech { font-family: 'Orbitron', sans-serif; }
+        .mono-font { font-family: 'JetBrains Mono', monospace; }
+        
+        /* Tema Warna Cyberpunk */
+        .theme-dark {
+            --bg-main: #020617; 
+            --bg-card: #0f172a; 
+            --bg-header: rgba(15, 23, 42, 0.95);
+            --border-color: #334155; 
+            --text-main: #f8fafc; 
+            --text-muted: #94a3b8;
+            --bg-input: #020617;
+            --medical-cyan: #06b6d4;
+            --accent-pink: #ec4899;
+        }
+
+        /* Tooltip Holografik - Disembunyikan di Mobile (< 768px) */
+        .holo-tooltip {
+            position: fixed;
+            background: rgba(15, 23, 42, 0.98);
+            border: 2px solid var(--accent-pink);
+            box-shadow: 0 0 25px rgba(236, 72, 153, 0.4), inset 0 0 10px rgba(236, 72, 153, 0.2);
+            color: #ffffff;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-family: 'JetBrains Mono', monospace;
+            z-index: 9999;
+            display: none;
+            pointer-events: none;
+            max-width: 320px;
+            backdrop-filter: blur(12px);
+            line-height: 1.5;
+            text-align: justify;
+        }
+
+        @media (max-width: 768px) {
+            .holo-tooltip {
+                display: none !important;
+                visibility: hidden !important;
+                opacity: 0 !important;
+            }
+        }
+
+        .drag-handle { cursor: move; user-select: none; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .hidden-ui { display: none !important; }
+
+        /* Animasi Siber & Grafik */
+        @keyframes technology-scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(100%); } }
+        @keyframes drift-slow-motion { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+        @keyframes bounce-chat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        @keyframes growWidth { 0% { width: 0%; } }
+        
+        .screensaver-grid { background-image: linear-gradient(rgba(236, 72, 153, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(6, 182, 212, 0.05) 1px, transparent 1px); background-size: 50px 50px; }
+        .sc-scanline-animation { animation: technology-scanline 7s linear infinite; }
+        .sc-drift-animation { animation: drift-slow-motion 5.5s ease-in-out infinite; }
+        .bounce-chat { animation: bounce-chat 2s ease-in-out infinite; }
+        .animate-grow { animation: growWidth 1.5s ease-out forwards; }
+        
+        /* Animasi SVG Mascot */
+        @keyframes blinkL { 0%, 85%, 100% { transform: scaleY(1); } 90% { transform: scaleY(0.05); } }
+        @keyframes blinkR { 0%, 35%, 100% { transform: scaleY(1); } 40% { transform: scaleY(0.05); } }
+        @keyframes earL { 0%, 80%, 100% { transform: rotate(0deg); } 90% { transform: rotate(-10deg); } }
+        @keyframes earR { 0%, 30%, 100% { transform: rotate(0deg); } 40% { transform: rotate(10deg); } }
+        @keyframes mirrorFlash { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; filter: drop-shadow(0 0 10px #fff); } }
+        
+        .eye-left { transform-origin: 35px 50px; animation: blinkL 3.5s infinite; }
+        .eye-right { transform-origin: 65px 50px; animation: blinkR 3.5s infinite; }
+        .ear-left { transform-origin: 25px 35px; animation: earL 4s infinite ease-in-out; }
+        .ear-right { transform-origin: 75px 35px; animation: earR 4.5s infinite ease-in-out; }
+        .head-mirror { animation: mirrorFlash 3s infinite; }
+
+        /* Custom Checkbox */
+        input[type="checkbox"] { appearance: none; background-color: #0f172a; margin: 0; font: inherit; color: currentColor; width: 1.15em; height: 1.15em; border: 2px solid #06b6d4; border-radius: 0.25em; display: grid; place-content: center; cursor: pointer;}
+        input[type="checkbox"]::before { content: ""; width: 0.65em; height: 0.65em; transform: scale(0); transition: 120ms transform ease-in-out; box-shadow: inset 1em 1em var(--accent-pink); background-color: transform-origin: bottom left; clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%); }
+        input[type="checkbox"]:checked::before { transform: scale(1); }
+    </style>
+</head>
+<body id="appBody" class="theme-dark bg-[var(--bg-main)] text-[var(--text-main)] p-2 md:p-4 lg:p-6 min-h-screen flex flex-col justify-between overflow-x-hidden relative pb-24">
+
+    <div id="holoTooltipBox" class="holo-tooltip shadow-2xl"></div>
+
+    <div id="startupLoader" class="fixed inset-0 z-[9999] bg-[#020714] flex flex-col items-center justify-center overflow-hidden font-tech transition-all duration-700">
+        <div class="absolute inset-0 screensaver-grid opacity-50 pointer-events-none"></div>
+        <div class="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-pink-500 to-transparent opacity-40 sc-scanline-animation pointer-events-none"></div>
+        <div class="z-10 text-center sc-drift-animation flex flex-col items-center px-6">
+            
+            <div class="mb-6 drop-shadow-[0_0_30px_rgba(236,72,153,0.8)] relative">
+                <i class="fa-solid fa-brain text-8xl text-pink-500 animate-pulse"></i>
+            </div>
+
+            <div class="text-lg md:text-2xl font-black text-pink-400 mt-2 animate-pulse tracking-widest border-2 border-pink-500/40 px-6 md:px-8 py-2.5 md:py-3 rounded-full bg-slate-950/80 shadow-[0_0_20px_rgba(236,72,153,0.3)] uppercase">
+                LOADING NEURO-PSYCH AI...
+            </div>
+        </div>
+    </div>
+
+    <div id="monsoonTechScreensaver" class="hidden fixed inset-0 z-[9999] bg-[#020714] flex flex-col items-center justify-center overflow-hidden font-tech transition-all duration-700 opacity-0 select-none">
+        <div class="absolute inset-0 screensaver-grid opacity-50 pointer-events-none"></div>
+        <div class="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-cyan-500 to-transparent opacity-30 sc-scanline-animation pointer-events-none"></div>
+        
+        <div class="z-10 text-center flex flex-col items-center px-4 md:px-6 sc-drift-animation">
+            <div class="mb-2 drop-shadow-[0_0_15px_rgba(6,182,212,0.5)] scale-75">
+                <i class="fa-solid fa-brain text-8xl text-cyan-500"></i>
+            </div>
+
+            <div class="mb-5 flex items-center gap-2 border-2 border-cyan-500/40 px-4 md:px-6 py-2 rounded-full bg-slate-950/80 text-cyan-400 font-mono text-xs md:text-sm tracking-[0.25em] uppercase shadow-lg">
+                <i class="fa-solid fa-shield-heart animate-pulse text-pink-400"></i> PSYCH EXPERT SYSTEM STANDBY
+            </div>
+            <div id="scClockDisplay" class="text-5xl sm:text-7xl md:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-cyan-200 to-cyan-500 tracking-wider filter drop-shadow-[0_0_30px_rgba(6,182,212,0.6)]">00:00:00</div>
+            <div class="mt-4 flex flex-col md:flex-row items-center justify-center gap-2 md:gap-4 text-slate-200 font-medium tracking-widest text-sm md:text-xl border-t-2 border-b-2 border-cyan-500/40 py-2 md:py-3 px-4 md:px-8 bg-slate-900/60 backdrop-blur-sm w-full md:w-auto">
+                <span id="scDateDisplay" class="text-center">Memuat...</span>
+                <div class="hidden md:block w-[2px] h-4 md:h-6 bg-cyan-500/40"></div>
+                <span id="scTimezoneDisplay" class="text-xs md:text-sm font-mono font-black text-pink-400 bg-slate-950 px-2 py-1 rounded border border-pink-500/30">TZ</span>
+            </div>
+            <div class="mt-12 text-slate-500 font-mono text-[10px] md:text-xs tracking-[0.3em] uppercase animate-pulse text-center">
+                <i class="fa-solid fa-computer-mouse"></i> Gerakkan Kursor / Sentuh Untuk Kembali
+            </div>
+        </div>
+    </div>
+
+    <div id="mainDashboardInterface" class="w-full flex flex-col justify-between flex-1 gap-4 md:gap-5">
+        
+        <header class="w-full bg-[var(--bg-header)] backdrop-blur-md p-3 md:p-4 rounded-2xl border-2 border-[var(--border-color)] flex flex-col lg:flex-row justify-between items-center gap-3 md:gap-4 shadow-md z-40">
+            <div class="flex items-center gap-3 w-full lg:w-1/3 min-w-0">
+                <div class="p-2.5 md:p-3.5 bg-slate-950 rounded-xl border-2 border-pink-500 shrink-0 shadow-inner custom-holo-trigger" data-holo="Sistem Pakar Forward Chaining: Mendiagnosis gangguan psikologis berdasarkan gejala.">
+                    <i class="fa-solid fa-brain text-pink-400 text-2xl md:text-4xl animate-pulse"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h1 class="font-tech text-base sm:text-xl lg:text-2xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-[var(--text-main)] via-cyan-400 to-pink-500 leading-tight uppercase flex items-center gap-2 flex-wrap">
+                        <span>NEURO-PSYCH <span class="text-[var(--text-main)]">AI</span></span>
+                        <span class="text-[9px] md:text-xs lg:text-sm font-bold bg-pink-500/20 text-pink-400 px-1.5 py-0.5 md:px-2 md:py-0.5 rounded-md border border-pink-500/50 flex-shrink-0 tracking-normal shadow-sm">EXPERT</span>
+                    </h1>
+                    <p class="text-[9px] md:text-xs font-mono text-[var(--text-muted)] mt-0.5 md:mt-1 uppercase tracking-wider flex items-center gap-1.5 font-bold">
+                        <span class="inline-block w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-cyan-500 animate-ping"></span> 
+                        <span class="truncate">Psychological Diagnostic System</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex w-full lg:w-1/3 justify-center">
+                <div class="bg-slate-950/90 border-2 border-[var(--border-color)] py-2 px-4 md:px-6 rounded-xl shadow-sm font-tech text-center flex flex-col justify-center items-center shrink-0 w-full max-w-[280px] custom-holo-trigger" data-holo="Waktu sinkronisasi sistem lokal berjalan real-time.">
+                    <div id="lbl-real-day" class="text-[9px] md:text-[10px] lg:text-xs font-black text-slate-400 tracking-wider uppercase">Memuat...</div>
+                    <div class="text-base md:text-lg lg:text-xl font-black text-cyan-400 mt-1 flex items-center justify-center gap-1.5 font-mono drop-shadow-md">
+                        <i class="fa-solid fa-clock text-xs md:text-sm text-cyan-500"></i>
+                        <span id="lbl-real-clock">00:00:00</span> <span id="lbl-timezone" class="text-[9px] md:text-[10px] lg:text-xs text-pink-500 font-bold">TZ</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex w-full lg:w-1/3 justify-center lg:justify-end gap-2">
+                <button type="button" onclick="openHelpModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-[10px] md:text-sm font-mono font-black px-3 md:px-4 py-2 md:py-2.5 rounded-xl border-2 border-[var(--border-color)] transition-all flex items-center justify-center gap-1.5 flex-1 md:flex-none shadow-md custom-holo-trigger" data-holo="Lihat metrik analisis pakar beserta daftar diagnosis dan grafiknya.">
+                    <i class="fa-solid fa-chart-bar text-cyan-400"></i> <span>HELP SYSTEM</span>
+                </button>
+                <button type="button" onclick="openCreatorModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-[10px] md:text-sm font-mono font-black px-3 md:px-4 py-2 md:py-2.5 rounded-xl border-2 border-[var(--border-color)] transition-all flex items-center justify-center gap-1.5 flex-1 md:flex-none shadow-md custom-holo-trigger" data-holo="Identitas Pengembang: Menampilkan profil Mohamad Hartadi, tautan blog, dan kontak WhatsApp.">
+                    <i class="fa-solid fa-user-astronaut text-pink-400"></i> <span>KRIDIT</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="w-full flex flex-col lg:flex-row gap-4 md:gap-6 items-start relative mt-1 md:mt-2 flex-1">
+            
+            <aside class="w-full lg:w-72 shrink-0 lg:sticky lg:top-6 z-30">
+                <div class="bg-[var(--bg-card)] p-3 md:p-4 rounded-2xl border-2 border-[var(--border-color)] space-y-3 md:space-y-4 shadow-xl">
+                    <div>
+                        <h2 class="text-[10px] md:text-xs font-black text-cyan-500 font-mono uppercase tracking-wider mb-2 md:mb-3 px-1"><i class="fa-solid fa-network-wired mr-1"></i> Modul Navigasi</h2>
+                        <nav class="flex flex-row overflow-x-auto lg:flex-col gap-2 lg:gap-0 lg:space-y-2 text-xs font-mono font-bold pb-2 lg:pb-0 hide-scrollbar" id="categoryNav">
+                            <button onclick="switchTab('dashboard', this)" class="nav-btn whitespace-nowrap flex-shrink-0 lg:w-full text-left px-4 py-2.5 md:py-3 rounded-xl bg-cyan-600 text-white flex items-center justify-between transition-colors shadow-md">
+                                <span><i class="fa-solid fa-chart-pie mr-2 w-4 text-center"></i> Dasbor Utama</span>
+                            </button>
+                            <button onclick="switchTab('pasien', this)" class="nav-btn whitespace-nowrap flex-shrink-0 lg:w-full text-left px-4 py-2.5 md:py-3 rounded-xl text-[var(--text-main)] hover:bg-cyan-500/10 flex items-center justify-between transition-colors border border-transparent custom-holo-trigger" data-holo="Registrasi Pasien, Lihat Riwayat Berobat, dan Daftar Penyakit Pasien.">
+                                <span><i class="fa-solid fa-users-viewfinder mr-2 w-4 text-center text-amber-400"></i> Kelola Pasien</span>
+                            </button>
+                            <button onclick="switchTab('diagnosis', this)" class="nav-btn whitespace-nowrap flex-shrink-0 lg:w-full text-left px-4 py-2.5 md:py-3 rounded-xl text-[var(--text-main)] hover:bg-cyan-500/10 flex items-center justify-between transition-colors border border-transparent custom-holo-trigger" data-holo="Mulai proses pakar: Pilih gejala psikologis yang dialami untuk diagnosis.">
+                                <span><i class="fa-solid fa-stethoscope mr-2 w-4 text-center text-pink-500"></i> Mulai Diagnosis</span>
+                            </button>
+                        </nav>
+                    </div>
+                    
+                    <div class="hidden lg:block bg-[var(--bg-input)] p-4 rounded-xl border-2 border-[var(--border-color)] text-xs font-mono text-[var(--text-main)] space-y-3 leading-relaxed shadow-md">
+                        <span class="font-black text-pink-500 block text-sm border-b border-slate-700 pb-1.5 uppercase"><i class="fa-solid fa-bolt mr-1"></i> Quick Tips:</span>
+                        <div class="space-y-3 text-justify font-sans font-medium">
+                            <p class="border-l-2 border-pink-500 pl-2">Gunakan <span class="text-pink-400 font-bold">PsyBot</span> di sudut kanan bawah untuk interaksi virtual.</p>
+                            <p class="border-l-2 border-cyan-500 pl-2">Sistem menyimpan rekam medis diagnosis secara otonom dalam basis data *Local Storage*.</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <section class="flex-1 w-full bg-[var(--bg-card)] rounded-2xl border-2 border-[var(--border-color)] shadow-xl p-3 md:p-5 lg:p-6 overflow-hidden min-h-[450px] lg:min-h-[500px] flex flex-col relative">
+                
+                <div id="tab-dashboard" class="tab-content flex-1 animate-fade-in overflow-y-auto pr-1 md:pr-2 hide-scrollbar">
+                    <div class="flex items-center gap-2 mb-4 md:mb-6 border-b border-slate-700 pb-2 md:pb-3">
+                        <i class="fa-solid fa-server text-cyan-400 text-xl md:text-2xl animate-pulse"></i>
+                        <h2 class="text-base sm:text-lg md:text-2xl font-tech font-black text-[var(--text-main)] uppercase tracking-widest truncate">SISTEM INFORMASI PSIKOLOGI</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                        <div class="border-2 border-cyan-500/40 p-4 md:p-5 rounded-xl bg-gradient-to-br from-slate-900 to-slate-950 text-center relative overflow-hidden shadow-inner custom-holo-trigger" data-holo="Jumlah profil klien yang terdaftar.">
+                            <i class="fa-solid fa-hospital-user text-5xl md:text-6xl mb-2 opacity-20 absolute -right-3 -bottom-3 text-cyan-400"></i>
+                            <h3 class="text-xs md:text-sm font-mono font-bold text-slate-400 uppercase tracking-widest">Total Klien</h3>
+                            <p id="dash-total-patient" class="text-3xl md:text-4xl font-tech font-black text-cyan-400 mt-2 filter drop-shadow-[0_0_10px_rgba(6,182,212,0.8)]">0</p>
+                        </div>
+                        <div class="border-2 border-pink-500/40 p-4 md:p-5 rounded-xl bg-slate-950 text-center shadow-inner flex flex-col justify-center relative overflow-hidden">
+                            <i class="fa-solid fa-clipboard-list text-5xl md:text-6xl mb-2 opacity-10 absolute -right-3 -bottom-3 text-pink-400"></i>
+                            <h3 class="text-xs md:text-sm font-mono font-bold text-slate-400 uppercase tracking-widest">Riwayat Konsultasi</h3>
+                            <p id="dash-total-diag" class="text-3xl md:text-4xl font-tech font-black text-pink-400 mt-2 filter drop-shadow-[0_0_10px_rgba(236,72,153,0.8)]">0</p>
+                        </div>
+                        <div class="hidden lg:flex border-2 border-emerald-500/40 p-4 rounded-xl bg-slate-950 text-center shadow-inner flex-col justify-center">
+                            <h3 class="text-xs md:text-sm font-mono font-bold text-slate-400 uppercase tracking-widest">Algoritma</h3>
+                            <p class="text-sm md:text-lg font-tech font-black text-emerald-400 mt-2"><i class="fa-solid fa-microchip"></i> Forward Chaining</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+                        <div class="bg-slate-900/80 p-4 md:p-5 rounded-xl border border-cyan-500/50 shadow-[0_0_15px_rgba(6,182,212,0.1)] custom-holo-trigger" data-holo="Informasi aplikasi medis ini.">
+                            <h3 class="text-base md:text-lg font-tech font-black text-cyan-400 mb-2 md:mb-3 border-b border-slate-700 pb-2"><i class="fa-solid fa-circle-info mr-2"></i> PANDUAN PENGGUNAAN</h3>
+                            <ul class="space-y-2.5 md:space-y-3 text-[11px] md:text-sm font-mono text-slate-300 mt-3 md:mt-4">
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-angle-right text-pink-400 mt-0.5"></i> <span><b>Daftar Klien:</b> Tambahkan klien baru di menu "Kelola Pasien" sebelum mendiagnosis.</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-angle-right text-pink-400 mt-0.5"></i> <span><b>Diagnosis:</b> Pilih nama klien, centang gejala psikologis yang relevan, dan klik Proses.</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-angle-right text-pink-400 mt-0.5"></i> <span><b>Simpan & WA:</b> Simpan riwayat diagnosis langsung ke klien dan bagikan hasilnya via WhatsApp.</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-angle-right text-pink-400 mt-0.5"></i> <span><b>Metrik Pakar:</b> Tekan tombol <b>HELP SYSTEM</b> untuk meninjau matriks probabilitas dasar kepakaran psikologi.</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-slate-900/80 p-4 md:p-5 rounded-xl border border-pink-500/50 shadow-[0_0_15px_rgba(236,72,153,0.1)] relative overflow-hidden custom-holo-trigger" data-holo="Data profil arsitek sistem yang merancang antarmuka ini.">
+                            <div class="absolute -right-2 -bottom-4 md:-right-4 md:-bottom-4 opacity-10"><i class="fa-solid fa-code text-7xl md:text-8xl text-pink-500"></i></div>
+                            <h3 class="text-base md:text-lg font-tech font-black text-pink-400 mb-2 md:mb-3 border-b border-slate-700 pb-2 relative z-10"><i class="fa-solid fa-laptop-code mr-2"></i> KRIDIT PROGRAMMER</h3>
+                            <div class="space-y-3 md:space-y-4 text-[11px] md:text-sm font-mono text-slate-300 relative z-10 mt-3 md:mt-4">
+                                <div class="flex items-center gap-2 md:gap-3">
+                                    <i class="fa-solid fa-user-astronaut text-cyan-400 text-xl md:text-2xl w-6 md:w-8 text-center shrink-0"></i>
+                                    <div><span class="block text-[9px] md:text-[10px] text-slate-500 uppercase tracking-wider mb-0.5">Software Engineer & UI/UX</span><span class="font-black text-white text-sm md:text-base">Mohamad Hartadi (Adi)</span></div>
+                                </div>
+                                <div class="flex items-center gap-2 md:gap-3">
+                                    <i class="fa-brands fa-facebook text-blue-400 text-xl md:text-2xl w-6 md:w-8 text-center shrink-0"></i>
+                                    <div><span class="block text-[9px] md:text-[10px] text-slate-500 uppercase tracking-wider mb-0.5">Facebook</span><a href="https://www.facebook.com/m.hartadi" target="_blank" class="font-bold text-blue-400 hover:underline">facebook.com/m.hartadi</a></div>
+                                </div>
+                                <div class="flex items-center gap-2 md:gap-3">
+                                    <i class="fa-solid fa-globe text-amber-500 text-xl md:text-2xl w-6 md:w-8 text-center shrink-0"></i>
+                                    <div class="min-w-0"><span class="block text-[9px] md:text-[10px] text-slate-500 uppercase tracking-wider mb-0.5">Blog & Portofolio</span><a href="https://newbieonline7.blogspot.com/" target="_blank" class="font-bold text-amber-400 hover:underline block truncate">newbieonline7.blogspot.com</a></div>
+                                </div>
+                                <div class="flex items-center gap-2 md:gap-3">
+                                    <i class="fa-brands fa-whatsapp text-emerald-400 text-xl md:text-2xl w-6 md:w-8 text-center shrink-0"></i>
+                                    <div><span class="block text-[9px] md:text-[10px] text-slate-500 uppercase tracking-wider mb-0.5">Kontak WhatsApp</span><a href="https://wa.me/6282231036047" target="_blank" class="font-bold text-emerald-400 hover:underline">082231036047</a></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-pasien" class="tab-content hidden-ui flex-1 flex flex-col h-full animate-fade-in overflow-hidden">
+                    <div class="flex items-center gap-2 mb-3 md:mb-4 border-b border-amber-500/50 pb-2 md:pb-3 shrink-0">
+                        <i class="fa-solid fa-users-viewfinder text-amber-400 text-xl md:text-2xl"></i>
+                        <h2 class="text-base sm:text-lg md:text-xl font-tech font-black text-amber-400 uppercase tracking-widest">MANAJEMEN KLIEN</h2>
+                    </div>
+
+                    <div class="bg-slate-900 p-3 md:p-4 rounded-xl border border-slate-700 mb-4 grid grid-cols-1 md:grid-cols-4 gap-2 md:gap-3 font-mono text-[11px] md:text-xs shadow-inner shrink-0">
+                        <input type="hidden" id="p-tracker-id">
+                        
+                        <div class="flex flex-col md:col-span-1">
+                            <label class="text-slate-400 font-bold mb-1">ID (Otomatis/Manual)</label>
+                            <input type="text" id="p-id" placeholder="C-XXXX" class="w-full p-2 bg-slate-950 border border-slate-600 rounded-lg text-white focus:border-pink-500 outline-none">
+                        </div>
+                        <div class="flex flex-col md:col-span-2">
+                            <label class="text-slate-400 font-bold mb-1">Nama Lengkap Klien</label>
+                            <input type="text" id="p-nama" placeholder="Contoh: Budi Santoso" class="w-full p-2 bg-slate-950 border border-slate-600 rounded-lg text-white focus:border-pink-500 outline-none">
+                        </div>
+                        <div class="flex flex-col md:col-span-1">
+                            <label class="text-slate-400 font-bold mb-1">Usia (Tahun)</label>
+                            <input type="number" id="p-usia" placeholder="25" class="w-full p-2 bg-slate-950 border border-slate-600 rounded-lg text-white focus:border-pink-500 outline-none">
+                        </div>
+                        <div class="flex flex-col md:col-span-1">
+                            <label class="text-slate-400 font-bold mb-1">Gender</label>
+                            <select id="p-gender" class="w-full p-2 bg-slate-950 border border-slate-600 rounded-lg text-white focus:border-pink-500 outline-none">
+                                <option value="L">Laki-laki</option><option value="P">Perempuan</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col md:col-span-2">
+                            <label class="text-slate-400 font-bold mb-1">Nomor WhatsApp</label>
+                            <input type="text" id="p-wa" placeholder="08xxxxxxxxxx" class="w-full p-2 bg-slate-950 border border-slate-600 rounded-lg text-white focus:border-pink-500 outline-none">
+                        </div>
+                        <div class="flex flex-col justify-end md:col-span-1">
+                            <button onclick="savePatient()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-tech font-black tracking-widest py-2 rounded-lg transition-all shadow-md">SIMPAN PROFIL</button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto w-full flex-1 bg-slate-950 border border-slate-700 rounded-xl">
+                        <table class="w-full text-left border-collapse text-[11px] md:text-sm font-mono min-w-[650px]">
+                            <thead class="bg-slate-900 border-b-2 border-amber-500 text-slate-300">
+                                <tr>
+                                    <th class="p-2 md:p-3 whitespace-nowrap">ID Reg</th>
+                                    <th class="p-2 md:p-3">Nama Klien / No. WA</th>
+                                    <th class="p-2 md:p-3 whitespace-nowrap">Usia/Gen</th>
+                                    <th class="p-2 md:p-3 whitespace-nowrap">Konsultasi Terakhir</th>
+                                    <th class="p-2 md:p-3 text-center whitespace-nowrap">Aksi & Rekam Medis</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patient-table-body" class="text-slate-100 align-middle">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tab-diagnosis" class="tab-content hidden-ui flex-1 flex flex-col h-full animate-fade-in">
+                    <div class="flex items-center gap-2 border-b border-pink-500/50 pb-2 md:pb-3 mb-3 md:mb-4 shrink-0">
+                        <h2 class="text-base md:text-xl font-tech font-black uppercase text-pink-400"><i class="fa-solid fa-list-check mr-2"></i> Modul Inferensi Gejala Psikologis</h2>
+                    </div>
+
+                    <div class="bg-slate-900 p-3 md:p-4 rounded-xl border border-cyan-500/30 mb-4 shrink-0 shadow-inner">
+                        <label class="text-cyan-400 font-bold mb-2 uppercase tracking-wide block text-xs md:text-sm"><i class="fa-solid fa-user-check mr-1"></i> Pilih Klien Untuk Diagnosis:</label>
+                        <select id="diag-patient-select" class="w-full p-2.5 bg-slate-950 border-2 border-slate-600 rounded-lg text-white font-bold focus:border-pink-500 outline-none text-xs md:text-sm font-mono">
+                            </select>
+                    </div>
+                    
+                    <div class="bg-slate-900 p-3 md:p-4 rounded-xl border border-slate-700 font-mono text-[11px] md:text-sm shadow-inner flex-1 overflow-y-auto hide-scrollbar">
+                        <p class="text-slate-400 mb-4 border-l-2 border-pink-500 pl-2">Centang gejala-gejala yang dialami oleh klien. Anda dapat memilih lebih dari satu gejala untuk dianalisis.</p>
+                        
+                        <div id="symptoms-container" class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+                            </div>
+                    </div>
+                    
+                    <div class="mt-4 shrink-0 border-t border-slate-700 pt-4">
+                        <button onclick="processDiagnosis()" class="w-full bg-pink-600 hover:bg-pink-500 text-white font-tech font-black tracking-widest py-3 rounded-xl transition-all shadow-md flex items-center justify-center gap-2 custom-holo-trigger" data-holo="Jalankan mesin inferensi untuk memproses gejala psikologis.">
+                            <i class="fa-solid fa-microchip text-lg"></i> PROSES DIAGNOSIS SEKARANG
+                        </button>
+                    </div>
+
+                    <div id="resultModal" class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-sm z-50 flex flex-col p-4 md:p-6 overflow-y-auto">
+                        <div class="flex justify-between items-center border-b-2 border-cyan-500 pb-3 mb-4 shrink-0">
+                            <h2 class="text-lg md:text-2xl font-tech font-black text-cyan-400"><i class="fa-solid fa-notes-medical mr-2"></i> HASIL ANALISIS PSIKOLOGI</h2>
+                            <button onclick="closeResult()" class="text-slate-400 hover:text-pink-500 text-2xl font-black">&times;</button>
+                        </div>
+                        
+                        <div id="diagnosis-output" class="flex-1 text-slate-200 font-mono text-sm md:text-base space-y-4">
+                            </div>
+                        
+                        <div class="mt-4 flex flex-col sm:flex-row gap-3 border-t border-slate-800 pt-4">
+                            <button onclick="saveDiagnosisAndSendWA()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-tech font-black tracking-wider py-3 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg">
+                                <i class="fa-brands fa-whatsapp text-xl"></i> SIMPAN KE RIWAYAT & KIRIM WA
+                            </button>
+                            <button onclick="closeResult()" class="w-full sm:w-1/3 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-tech font-black tracking-widest py-3 rounded-xl transition-all">TUTUP</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div id="patientHistoryModal" class="hidden fixed inset-0 z-[1060] bg-slate-950/95 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 border-amber-500 rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col shadow-[0_0_40px_rgba(245,158,11,0.3)] overflow-hidden">
+            <div class="flex justify-between items-center border-b-2 border-amber-500 p-4 shrink-0 bg-slate-950">
+                <h2 class="text-sm md:text-lg font-tech font-black text-amber-400 flex items-center"><i class="fa-solid fa-notes-medical mr-2"></i> LOG RIWAYAT DIAGNOSIS KLIEN</h2>
+                <button onclick="closePatientHistory()" class="text-slate-400 hover:text-amber-500 text-2xl font-black cursor-pointer px-2">&times;</button>
+            </div>
+            
+            <div class="p-4 bg-slate-900 border-b border-slate-800 shrink-0 font-mono text-xs md:text-sm text-slate-300">
+                <p><b>ID Klien:</b> <span id="hist-id" class="text-cyan-400 font-bold"></span></p>
+                <p><b>Nama:</b> <span id="hist-nama" class="text-white font-black"></span></p>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 bg-slate-950 space-y-3 hide-scrollbar" id="hist-container">
+                </div>
+            
+            <div class="p-4 bg-slate-900 border-t border-slate-800 shrink-0">
+                <button onclick="closePatientHistory()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-tech font-black tracking-widest py-2.5 rounded-xl transition-all border border-slate-600">TUTUP LOG</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="helpSystemModal" class="hidden fixed inset-0 z-[1050] bg-slate-950/95 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[var(--bg-card)] border-2 border-cyan-500 rounded-2xl w-full max-w-5xl h-[85vh] flex flex-col shadow-[0_0_40px_rgba(6,182,212,0.4)] overflow-hidden">
+            <div class="flex justify-between items-center border-b-2 border-cyan-500 p-4 md:p-5 shrink-0 bg-slate-900">
+                <h2 class="text-lg md:text-2xl font-tech font-black text-cyan-400 flex items-center"><i class="fa-solid fa-chart-bar mr-3 text-pink-500"></i> INTERFACE METRIK DIAGNOSIS & HASIL PAKAR</h2>
+                <button onclick="closeHelpModal()" class="text-slate-400 hover:text-pink-500 text-2xl font-black cursor-pointer px-2">&times;</button>
+            </div>
+            
+            <div class="flex-1 overflow-x-auto p-4 md:p-5 bg-slate-950 hide-scrollbar">
+                <table class="w-full text-left border-collapse text-[11px] md:text-sm font-mono min-w-[800px]">
+                    <thead class="bg-slate-900 border-b-2 border-pink-500 text-slate-300">
+                        <tr>
+                            <th class="p-3 w-16 whitespace-nowrap">ID</th>
+                            <th class="p-3 w-48">Diagnosis Psikologis</th>
+                            <th class="p-3">Hasil Analisis (Deskripsi & Solusi)</th>
+                            <th class="p-3 w-64">Metrik Probabilitas Base</th>
+                        </tr>
+                    </thead>
+                    <tbody id="help-metrics-table" class="text-slate-100 align-top">
+                        </tbody>
+                </table>
+            </div>
+            <div class="p-4 bg-slate-900 border-t border-slate-800 shrink-0">
+                <button onclick="closeHelpModal()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-tech font-black tracking-widest py-3 rounded-xl transition-all shadow-md">TUTUP HELP SYSTEM</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="fixed bottom-4 right-4 md:bottom-5 md:right-5 z-[900] flex flex-row items-center gap-2 pointer-events-none font-mono">
+        <div id="chatWindow" class="absolute bottom-14 md:bottom-16 right-0 w-[calc(100vw-2rem)] max-w-[380px] sm:w-[400px] h-[75vh] max-h-[600px] bg-slate-900 border-2 border-pink-500 rounded-2xl flex-col hidden overflow-hidden shadow-[0_0_30px_rgba(236,72,153,0.3)] pointer-events-auto">
+            
+            <div class="bg-gradient-to-b from-slate-950 to-slate-900 p-3 md:p-4 border-b-2 border-pink-500 shadow-md shrink-0 flex flex-col relative">
+                <div class="flex justify-between items-start">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-robot text-pink-400 text-xl md:text-2xl bounce-chat"></i>
+                        <div>
+                            <h4 class="font-tech text-[10px] md:text-xs font-black text-pink-400 tracking-wide">PSYBOT TERMINAL</h4>
+                            <span class="text-[8px] md:text-[9px] font-mono text-cyan-400 block font-black">● VIRTUAL ASSISTANT ONLINE</span>
+                        </div>
+                    </div>
+                    <button onclick="toggleChatWindow()" class="text-slate-400 hover:text-pink-400 px-2 py-0.5 cursor-pointer font-black text-xl leading-none">&minus;</button>
+                </div>
+
+                <div class="flex flex-col items-center justify-center mt-3 mb-2 bg-slate-950/60 py-3 rounded-xl border border-slate-800 shadow-inner">
+                    <span id="bot-large-time" class="text-3xl md:text-4xl font-black font-tech text-cyan-400 drop-shadow-[0_0_15px_rgba(6,182,212,0.8)] tracking-widest">00:00:00</span>
+                    <span id="bot-large-day" class="text-[10px] md:text-xs font-bold text-pink-400 uppercase tracking-widest mt-1">Memuat...</span>
+                </div>
+
+                <div class="flex justify-center mt-1">
+                    <button onclick="showProgrammerInfoBot()" class="bg-slate-800 hover:bg-slate-700 border border-pink-500/50 text-[10px] text-pink-300 px-4 py-2 rounded-full flex items-center gap-2 transition-all shadow-md font-bold uppercase tracking-wider cursor-pointer hover:scale-105">
+                        <i class="fa-solid fa-user-astronaut text-pink-400 text-sm"></i> Shortcut Programmer
+                    </button>
+                </div>
+            </div>
+            
+            <div id="chatMessages" class="flex-1 p-2.5 md:p-3 overflow-y-auto space-y-2 md:space-y-3 font-mono text-xs sm:text-sm text-white bg-slate-950 hide-scrollbar pb-4">
+                <div class="bg-slate-900/90 p-2.5 md:p-3 rounded-xl border border-slate-700 max-w-[90%] md:max-w-[85%] leading-relaxed text-justify relative">
+                    <span class="text-pink-400 text-[10px] md:text-xs block font-black mb-1"><i class="fa-solid fa-robot mr-1"></i> PSYBOT:</span>
+                    Halo, saya PsyBot! Asisten virtual dari NEURO-PSYCH AI. Ada yang bisa saya bantu terkait masalah kecemasan, stres, atau psikologis Anda? Anda juga bisa klik tombol Programmer di atas!
+                </div>
+            </div>
+
+            <form class="p-2 bg-slate-900 border-t border-slate-800 flex gap-2 shrink-0" onsubmit="handleChatSubmit(event)">
+                <input type="text" id="chatInput" autocomplete="off" placeholder="Tanya PsyBot..." class="flex-1 w-0 bg-slate-950 border-2 border-slate-700 rounded-xl px-2.5 md:px-3 py-2 text-xs md:text-sm text-white focus:outline-none focus:border-pink-500 font-bold">
+                <button type="submit" class="bg-pink-600 hover:bg-pink-500 text-white px-3 md:px-4 py-2 rounded-xl font-black cursor-pointer flex items-center justify-center shrink-0"><i class="fa-solid fa-paper-plane"></i></button>
+            </form>
+        </div>
+
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <button onclick="triggerScreensaverManual()" class="h-10 w-10 md:h-12 md:w-12 rounded-full bg-slate-950 border-2 border-cyan-500 text-cyan-400 flex items-center justify-center shadow-2xl cursor-pointer hover:scale-110 transition-transform custom-holo-trigger" data-holo="Aktifkan Screensaver Mode Pelindung Privasi.">
+                <i class="fa-solid fa-desktop text-sm md:text-lg"></i>
+            </button>
+            <button onclick="toggleChatWindow()" class="h-12 w-12 md:h-14 md:w-14 rounded-full bg-gradient-to-r from-pink-600 to-pink-400 border-2 border-white flex items-center justify-center text-slate-950 shadow-2xl cursor-pointer hover:scale-105 transition-transform relative custom-holo-trigger" data-holo="Buka PsyBot: Asisten virtual interaktif NEURO-PSYCH AI.">
+                <i class="fa-solid fa-comments text-xl md:text-2xl"></i>
+                <span class="absolute top-0 right-0 h-3 w-3 md:h-3.5 md:w-3.5 bg-cyan-400 rounded-full border-2 border-white animate-ping"></span>
+            </button>
+        </div>
+    </div>
+
+    <div id="creatorModal" class="fixed inset-0 z-[1100] hidden bg-black/70 flex items-center justify-center p-4 select-none">
+        <div id="draggablePanel" class="bg-slate-900 border-2 border-pink-500 rounded-2xl w-full max-w-md p-4 md:p-5 absolute shadow-[0_0_40px_rgba(236,72,153,0.5)]">
+            <div id="dragHandle" class="drag-handle text-center pb-2 mb-3 md:mb-4 border-b border-slate-800 flex flex-col items-center justify-center relative">
+                <div class="w-10 h-10 md:w-12 md:h-12 bg-slate-950 rounded-full border-2 border-pink-500 flex items-center justify-center text-pink-400 text-lg md:text-xl mt-2 mb-2">
+                    <i class="fa-solid fa-user-astronaut"></i>
+                </div>
+                <h3 class="text-sm md:text-lg font-black font-tech text-pink-400 tracking-wider uppercase">Mohamad Hartadi (Adi)</h3>
+                <p class="text-[9px] md:text-xs font-mono font-bold text-slate-300">Software Engineer</p>
+                <button onclick="closeCreatorModal()" class="absolute top-0 right-0 text-slate-400 hover:text-white text-2xl font-black p-1 cursor-pointer">&times;</button>
+            </div>
+            
+            <div class="bg-slate-950 p-3 md:p-4 rounded-xl border border-slate-800 space-y-2 md:space-y-3 font-mono text-[10px] md:text-sm font-bold">
+                <div class="flex items-center gap-2 md:gap-3 py-1.5 md:py-2 border-b border-slate-800/70">
+                    <i class="fa-brands fa-facebook text-blue-400 text-lg md:text-xl w-5 md:w-6 text-center shrink-0"></i>
+                    <div class="min-w-0">
+                        <span class="block text-[7px] md:text-[8px] text-slate-500 tracking-wide uppercase">Profil FB</span>
+                        <a href="https://www.facebook.com/m.hartadi" target="_blank" class="text-cyan-400 font-bold hover:underline block truncate">facebook.com/m.hartadi</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 md:gap-3 py-1.5 md:py-2 border-b border-slate-800/70">
+                    <i class="fa-solid fa-globe text-amber-500 text-lg md:text-xl w-5 md:w-6 text-center shrink-0"></i>
+                    <div class="min-w-0">
+                        <span class="block text-[7px] md:text-[8px] text-slate-500 tracking-wide uppercase">Blog Portal</span>
+                        <a href="https://newbieonline7.blogspot.com/" target="_blank" class="text-amber-400 font-bold hover:underline block truncate">newbieonline7.blogspot.com</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 md:gap-3 py-1.5 md:py-2">
+                    <i class="fa-brands fa-whatsapp text-emerald-400 text-lg md:text-xl w-5 md:w-6 text-center shrink-0"></i>
+                    <div class="min-w-0">
+                        <span class="block text-[7px] md:text-[8px] text-slate-500 tracking-wide uppercase">WhatsApp</span>
+                        <a href="https://wa.me/6282231036047" target="_blank" class="text-emerald-400 font-bold hover:underline block truncate">082231036047</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- BASIS PENGETAHUAN PAKAR (Knowledge Base Local) ---
+        // Penyesuaian ke Penyakit Psikologis
+        const symptomsData = [
+            { id: 'G01', text: 'Sering merasa sedih, murung, dan kosong secara berkepanjangan' },
+            { id: 'G02', text: 'Kehilangan minat pada aktivitas yang biasanya disukai' },
+            { id: 'G03', text: 'Merasa cemas, gelisah, atau tegang tanpa alasan yang jelas' },
+            { id: 'G04', text: 'Jantung sering berdebar keras, berkeringat, atau gemetar saat panik' },
+            { id: 'G05', text: 'Perubahan suasana hati (mood) yang sangat ekstrem (sangat senang lalu sangat depresi)' },
+            { id: 'G06', text: 'Kesulitan untuk tidur atau terlalu banyak tidur (Insomnia/Hipersomnia)' },
+            { id: 'G07', text: 'Mendengar suara atau melihat sesuatu yang tidak nyata (Halusinasi)' },
+            { id: 'G08', text: 'Memiliki keyakinan yang tidak rasional atau delusi (merasa dikejar/dibicarakan)' },
+            { id: 'G09', text: 'Sering merasa kelelahan ekstrim dan kehilangan energi fisik' },
+            { id: 'G10', text: 'Sulit berkonsentrasi atau mengambil keputusan' },
+            { id: 'G11', text: 'Merasakan tekanan pikiran akibat pekerjaan atau masalah berat (Stres Akut)' }
+        ];
+
+        const diseasesData = [
+            { id: 'P01', name: 'Depresi Mayor', symptoms: ['G01', 'G02', 'G06', 'G09', 'G10'], desc: 'Gangguan suasana hati yang menyebabkan perasaan sedih kronis dan kehilangan minat yang memengaruhi aktivitas sehari-hari.', solusi: 'Sangat disarankan untuk mengikuti sesi psikoterapi (CBT) dan berkonsultasi dengan psikiater untuk kemungkinan bantuan antidepresan. Jangan mengisolasi diri.' },
+            { id: 'P02', name: 'Gangguan Kecemasan (Anxiety Disorder)', symptoms: ['G03', 'G04', 'G06', 'G10'], desc: 'Kondisi di mana individu merasakan cemas atau takut berlebihan yang terus-menerus dan mengganggu aktivitas normal.', solusi: 'Latih teknik relaksasi pernapasan, hindari kafein, dan segera hubungi profesional untuk terapi kognitif perilaku.' },
+            { id: 'P03', name: 'Gangguan Bipolar', symptoms: ['G01', 'G05', 'G06', 'G09'], desc: 'Gangguan mental yang ditandai dengan perubahan suasana hati yang ekstrem, meliputi fase mania (sangat tinggi) dan depresi (sangat rendah).', solusi: 'Memerlukan intervensi medis dengan obat penstabil suasana hati (mood stabilizer) yang diresepkan oleh psikiater, disertai dukungan psikoterapi berkelanjutan.' },
+            { id: 'P04', name: 'Skizofrenia / Gangguan Psikotik', symptoms: ['G07', 'G08', 'G10'], desc: 'Gangguan mental berat yang memengaruhi cara seseorang berpikir, merasakan, dan berperilaku secara jernih, seringkali kehilangan kontak dengan realitas.', solusi: 'Penanganan medis segera oleh psikiater (pemberian antipsikotik) sangat krusial. Peran dukungan keluarga sangat dibutuhkan.' },
+            { id: 'P05', name: 'Stres Akut', symptoms: ['G03', 'G06', 'G09', 'G11'], desc: 'Respon psikologis sesaat akibat tekanan lingkungan atau trauma yang memicu ketegangan fisik dan mental.', solusi: 'Kelola pemicu stres (stressor), ambil waktu istirahat (cuti), lakukan hobi, dan bicarakan masalah dengan orang terdekat atau konselor.' }
+        ];
+
+        // LOCAL DB ARRAY PASIEN
+        let patientDB = JSON.parse(localStorage.getItem('PSYCH_EXPERT_DB')) || [];
+        
+        // VARIABEL GLOBAL UNTUK TEMPORARY HASIL DIAGNOSIS SEBELUM DISIMPAN
+        let currentDiagnosisResult = null; 
+
+        let isScreensaverActive = false;
+        let systemIdleTimeSeconds = 0;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderSymptoms();
+            runTimeSynchronization();
+            setupScreensaverWatchdog();
+            setupHolographicTooltips();
+            renderPatientsTable();
+            populateDiagnosisSelect();
+            updateDashboardStats();
+            
+            setTimeout(() => {
+                const loader = document.getElementById('startupLoader');
+                loader.classList.add('opacity-0');
+                setTimeout(() => loader.classList.add('hidden'), 700);
+            }, 3000); 
+        });
+
+        // --- SISTEM CRUD PASIEN & LOG HISTORY ---
+        function updateDashboardStats() {
+            document.getElementById('dash-total-patient').innerText = patientDB.length;
+            let totalRiwayat = 0;
+            patientDB.forEach(p => totalRiwayat += p.riwayat.length);
+            document.getElementById('dash-total-diag').innerText = totalRiwayat;
+        }
+
+        function getFormattedDate(dateStr) {
+            if(!dateStr) return "<span class='text-slate-500 italic text-[9px] md:text-[10px]'>Belum pernah</span>";
+            const d = new Date(dateStr);
+            const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+            const mths = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+            return `${days[d.getDay()]}, ${d.getDate()} ${mths[d.getMonth()]} ${d.getFullYear()} <span class='text-[9px] md:text-[10px] text-slate-400 block'>Pukul: ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')} WIB</span>`;
+        }
+
+        function savePatient() {
+            const trackerId = document.getElementById('p-tracker-id').value;
+            let idInput = document.getElementById('p-id').value.trim();
+            const nama = document.getElementById('p-nama').value.trim();
+            const usia = document.getElementById('p-usia').value.trim();
+            const gender = document.getElementById('p-gender').value;
+            const wa = document.getElementById('p-wa').value.trim();
+
+            if(!nama || !usia) { alert("Data Nama dan Usia wajib diisi untuk mendata klien."); return; }
+
+            if(trackerId) {
+                const index = patientDB.findIndex(p => p.id === trackerId);
+                if (!idInput) idInput = trackerId; 
+                patientDB[index] = { ...patientDB[index], id: idInput, nama, usia, gender, wa };
+            } else {
+                if(!idInput) idInput = 'C-' + Math.floor(Math.random() * 9000 + 1000);
+                if(patientDB.findIndex(p => p.id === idInput) !== -1) { alert("ID Klien tersebut sudah terdaftar!"); return; }
+                
+                let newPatient = { id: idInput, nama, usia, gender, wa, riwayat: [], lastVisit: "" };
+                patientDB.push(newPatient);
+            }
+
+            localStorage.setItem('PSYCH_EXPERT_DB', JSON.stringify(patientDB));
+            
+            // Clear Form
+            document.getElementById('p-tracker-id').value = ''; document.getElementById('p-id').value = '';
+            document.getElementById('p-nama').value = ''; document.getElementById('p-usia').value = ''; document.getElementById('p-wa').value = '';
+            
+            renderPatientsTable();
+            populateDiagnosisSelect();
+            updateDashboardStats();
+            alert("Profil klien berhasil disimpan!");
+        }
+
+        function renderPatientsTable() {
+            const tbody = document.getElementById('patient-table-body');
+            tbody.innerHTML = '';
+
+            patientDB.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-slate-700/50 hover:bg-slate-900 transition-all";
+                
+                tr.innerHTML = `
+                    <td class="p-2 md:p-3 text-amber-400 font-bold whitespace-nowrap">${p.id}</td>
+                    <td class="p-2 md:p-3 font-black whitespace-nowrap">${p.nama}<br><span class="text-[9px] md:text-[10px] text-emerald-400 font-normal"><i class="fa-brands fa-whatsapp"></i> ${p.wa || '-'}</span></td>
+                    <td class="p-2 md:p-3 whitespace-nowrap">${p.usia} Th / ${p.gender}</td>
+                    <td class="p-2 md:p-3 text-[10px] md:text-xs whitespace-nowrap">${getFormattedDate(p.lastVisit)}</td>
+                    <td class="p-2 md:p-3 text-center whitespace-nowrap space-x-1 md:space-x-2">
+                        <button onclick="editPatient('${p.id}')" class="text-amber-400 hover:text-white px-1" title="Edit Profil"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="viewHistory('${p.id}')" class="text-cyan-400 hover:text-white px-1" title="Lihat Log Riwayat"><i class="fa-solid fa-notes-medical"></i></button>
+                        <button onclick="startDiagnosisFor('${p.id}')" class="text-pink-400 hover:text-white px-1" title="Diagnosis Klien Ini"><i class="fa-solid fa-stethoscope"></i></button>
+                        <button onclick="deletePatient('${p.id}')" class="text-red-400 hover:text-white px-1" title="Hapus Permanen"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function editPatient(id) {
+            const p = patientDB.find(x => x.id === id);
+            if(p) {
+                document.getElementById('p-tracker-id').value = p.id;
+                document.getElementById('p-id').value = p.id;
+                document.getElementById('p-nama').value = p.nama;
+                document.getElementById('p-usia').value = p.usia;
+                document.getElementById('p-gender').value = p.gender;
+                document.getElementById('p-wa').value = p.wa || "";
+                document.getElementById('tab-pasien').scrollIntoView({behavior: "smooth", block: "start"});
+            }
+        }
+
+        function deletePatient(id) {
+            if(confirm('Hapus profil data klien dari mesin lokal secara permanen? Seluruh riwayat akan hilang!')) {
+                patientDB = patientDB.filter(x => x.id !== id);
+                localStorage.setItem('PSYCH_EXPERT_DB', JSON.stringify(patientDB));
+                renderPatientsTable(); populateDiagnosisSelect(); updateDashboardStats();
+            }
+        }
+
+        function viewHistory(id) {
+            const p = patientDB.find(x => x.id === id);
+            if(p) {
+                document.getElementById('hist-id').innerText = p.id;
+                document.getElementById('hist-nama').innerText = p.nama;
+                const container = document.getElementById('hist-container');
+                container.innerHTML = '';
+                
+                if(p.riwayat.length === 0) {
+                    container.innerHTML = '<p class="text-slate-500 italic text-center mt-6">Belum ada riwayat diagnosis / rekam medis untuk klien ini.</p>';
+                } else {
+                    p.riwayat.slice().reverse().forEach((r, idx) => {
+                        let cfScore = parseFloat(r.persentase) || 0;
+                        container.innerHTML += `
+                            <div class="bg-slate-900 border border-amber-500/30 p-3 md:p-4 rounded-xl shadow-sm">
+                                <div class="flex justify-between items-start border-b border-slate-700 pb-2 mb-2">
+                                    <span class="text-amber-400 font-bold text-xs"><i class="fa-solid fa-calendar-check mr-1"></i> ${new Date(r.tgl).toLocaleString('id-ID')}</span>
+                                    <span class="bg-pink-500/20 text-pink-400 border border-pink-500 px-2 py-0.5 rounded text-[10px] font-black">Probabilitas: ${cfScore}%</span>
+                                </div>
+                                <h4 class="text-cyan-400 font-black text-sm md:text-base uppercase mb-2">${r.penyakit}</h4>
+                                <div class="w-full bg-slate-950 rounded-full h-2 mb-3 overflow-hidden">
+                                    <div class="bg-gradient-to-r from-cyan-500 to-amber-500 h-full rounded-full" style="width: ${cfScore}%;"></div>
+                                </div>
+                                <p class="text-[10px] md:text-xs text-slate-300 leading-relaxed border-l-2 border-emerald-500 pl-2"><b>Solusi:</b> ${r.solusi}</p>
+                            </div>
+                        `;
+                    });
+                }
+                document.getElementById('patientHistoryModal').classList.remove('hidden');
+            }
+        }
+
+        function closePatientHistory() { document.getElementById('patientHistoryModal').classList.add('hidden'); }
+
+        function startDiagnosisFor(id) {
+            const btnCtx = document.querySelectorAll(".nav-btn")[2]; 
+            switchTab('diagnosis', btnCtx);
+            document.getElementById('diag-patient-select').value = id;
+            document.getElementById('tab-diagnosis').scrollIntoView({behavior: "smooth", block: "start"});
+        }
+
+        // --- SISTEM PAKAR (Gejala & Diagnosis) ---
+        function renderSymptoms() {
+            const container = document.getElementById('symptoms-container');
+            container.innerHTML = '';
+            symptomsData.forEach(sym => {
+                const div = document.createElement('div');
+                div.className = "flex items-start gap-3 bg-slate-950 p-3 rounded-lg border border-slate-700 hover:border-pink-500 transition-colors cursor-pointer";
+                div.innerHTML = `
+                    <input type="checkbox" id="chk-${sym.id}" value="${sym.id}" class="mt-0.5">
+                    <label for="chk-${sym.id}" class="text-slate-300 cursor-pointer flex-1 line-clamp-2 select-none">${sym.text}</label>
+                `;
+                div.addEventListener('click', (e) => {
+                    if(e.target.tagName !== 'INPUT' && e.target.tagName !== 'LABEL') {
+                        const chk = document.getElementById(`chk-${sym.id}`);
+                        chk.checked = !chk.checked;
+                    }
+                });
+                container.appendChild(div);
+            });
+        }
+
+        function populateDiagnosisSelect() {
+            const select = document.getElementById('diag-patient-select');
+            select.innerHTML = '<option value="">-- TANPA SIMPAN KLIEN (GUEST) --</option>';
+            patientDB.forEach(p => { 
+                select.innerHTML += `<option value="${p.id}">${p.id} - ${p.nama}</option>`; 
+            });
+        }
+
+        function processDiagnosis() {
+            const checkedBoxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            const selectedSymptoms = Array.from(checkedBoxes).map(cb => cb.value);
+            
+            if(selectedSymptoms.length === 0) { alert("Harap centang minimal satu gejala psikologis untuk diproses!"); return; }
+
+            let results = [];
+            diseasesData.forEach(disease => {
+                let matchCount = 0;
+                disease.symptoms.forEach(sym => { if(selectedSymptoms.includes(sym)) matchCount++; });
+                if(matchCount > 0) {
+                    let certainty = (matchCount / disease.symptoms.length) * 100;
+                    results.push({ ...disease, certainty: certainty.toFixed(1) });
+                }
+            });
+
+            results.sort((a, b) => b.certainty - a.certainty);
+            
+            if(results.length > 0 && results[0].certainty >= 30) {
+                currentDiagnosisResult = results[0];
+            } else {
+                currentDiagnosisResult = null;
+            }
+            
+            displayResults(results);
+        }
+
+        function displayResults(results) {
+            const modal = document.getElementById('resultModal');
+            const output = document.getElementById('diagnosis-output');
+            output.innerHTML = '';
+
+            let selectPId = document.getElementById('diag-patient-select').value;
+            let patientNameDisplay = "Anonim / Klien Guest";
+            if(selectPId) {
+                let p = patientDB.find(x => x.id === selectPId);
+                if(p) patientNameDisplay = `${p.id} - ${p.nama}`;
+            }
+
+            if(results.length === 0 || results[0].certainty < 30) {
+                output.innerHTML = `
+                    <div class="bg-amber-950/50 border-l-4 border-amber-500 p-4 rounded mb-4">
+                        <p class="text-xs text-amber-400 font-bold mb-2">Klien: ${patientNameDisplay}</p>
+                        <h3 class="text-amber-400 font-bold mb-1"><i class="fa-solid fa-triangle-exclamation"></i> Gejala Tidak Spesifik</h3>
+                        <p class="text-sm">Gejala yang Anda masukkan tidak cukup spesifik untuk merujuk pada satu gangguan psikologis tertentu dalam basis pengetahuan kami. Sangat disarankan untuk berkonsultasi langsung dengan psikolog atau psikiater.</p>
+                    </div>`;
+            } else {
+                let topResult = results[0];
+                let html = `
+                    <div class="mb-3 px-1 text-sm md:text-base font-bold text-slate-300">Target Klien: <span class="text-pink-400">${patientNameDisplay}</span></div>
+                    <div class="bg-slate-900 border border-cyan-500/50 rounded-xl p-4 md:p-5 relative overflow-hidden">
+                        <div class="absolute -right-4 -top-4 opacity-10"><i class="fa-solid fa-brain text-8xl text-cyan-500"></i></div>
+                        <span class="text-cyan-400 text-[10px] md:text-xs font-black tracking-widest uppercase border-b border-slate-700 pb-1 mb-2 block">DIAGNOSIS UTAMA (SYSTEM PAKAR)</span>
+                        <h3 class="text-xl md:text-3xl font-tech font-black text-white mb-2 drop-shadow-md">${topResult.name}</h3>
+                        
+                        <div class="w-full bg-slate-950 rounded-full h-4 md:h-5 mb-4 overflow-hidden border-2 border-slate-700 relative shadow-inner">
+                            <div class="bg-gradient-to-r from-cyan-500 to-pink-500 h-full rounded-full animate-grow flex items-center justify-end pr-2" style="width: ${topResult.certainty}%;">
+                                <span class="text-[9px] md:text-[10px] font-black text-white drop-shadow-md">${topResult.certainty}%</span>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3 relative z-10">
+                            <div>
+                                <h4 class="text-cyan-300 font-bold text-xs uppercase mb-1">Deskripsi Psikologis:</h4>
+                                <p class="text-slate-300 text-sm md:text-base leading-relaxed bg-slate-950 p-3 rounded-lg border border-slate-800">${topResult.desc}</p>
+                            </div>
+                            <div>
+                                <h4 class="text-emerald-400 font-bold text-xs uppercase mb-1">Saran / Solusi Penanganan:</h4>
+                                <p class="text-slate-300 text-sm md:text-base leading-relaxed bg-slate-950 p-3 rounded-lg border border-slate-800">${topResult.solusi}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                output.innerHTML = html;
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        // Logika Menyimpan Log dan Kirim ke WA
+        function saveDiagnosisAndSendWA() {
+            if(!currentDiagnosisResult) {
+                alert("Hasil diagnosis tidak valid untuk disimpan."); return;
+            }
+
+            let selectPId = document.getElementById('diag-patient-select').value;
+            if(!selectPId) {
+                alert("Anda belum memilih Profil Klien Target! Harap tutup popup ini, pilih nama klien di kotak paling atas tab Diagnosis, lalu proses kembali."); 
+                return;
+            }
+
+            let pIndex = patientDB.findIndex(x => x.id === selectPId);
+            if(pIndex === -1) return;
+
+            let nowISO = new Date().toISOString();
+            
+            // Simpan ke log riwayat pasien
+            patientDB[pIndex].lastVisit = nowISO;
+            patientDB[pIndex].riwayat.push({
+                tgl: nowISO,
+                penyakit: currentDiagnosisResult.name,
+                persentase: currentDiagnosisResult.certainty,
+                solusi: currentDiagnosisResult.solusi
+            });
+            
+            localStorage.setItem('PSYCH_EXPERT_DB', JSON.stringify(patientDB));
+            
+            // Perbarui UI background (Tabel & Statistik)
+            renderPatientsTable();
+            updateDashboardStats();
+
+            // Export ke WhatsApp
+            let waInput = patientDB[pIndex].wa;
+            if (!waInput || waInput.trim() === "") {
+                alert("Profil klien tersimpan di riwayat! Namun nomor WhatsApp klien ini kosong, sehingga pesan tidak akan terarah ke kontak tertentu.");
+                waInput = "";
+            } else {
+                waInput = waInput.replace(/[^0-9]/g, '');
+                if (waInput.startsWith('0')) { waInput = '62' + waInput.substring(1); }
+            }
+
+            let waText = `*NEURO-PSYCH AI : HASIL DIAGNOSIS PAKAR*\n\n`;
+            waText += `*ID Klien:* ${patientDB[pIndex].id}\n`;
+            waText += `*Nama:* ${patientDB[pIndex].nama}\n`;
+            waText += `*Tgl Analisis:* ${new Date().toLocaleString('id-ID')}\n\n`;
+            waText += `*DIAGNOSIS SISTEM:*\n${currentDiagnosisResult.name} (Tingkat Probabilitas: ${currentDiagnosisResult.certainty}%)\n\n`;
+            waText += `*SOLUSI & PENANGANAN:*\n${currentDiagnosisResult.solusi}\n\n`;
+            waText += `_Peringatan: Ini adalah diagnosis awal sistem pakar. Silakan jadwalkan konsultasi dengan psikolog atau psikiater untuk diagnosis klinis resmi._`;
+
+            let waUrl = waInput ? `https://wa.me/${waInput}?text=${encodeURIComponent(waText)}` : `https://wa.me/?text=${encodeURIComponent(waText)}`;
+            
+            // Hapus form checked agar fresh
+            document.querySelectorAll('input[type="checkbox"]:checked').forEach(c => c.checked = false);
+            
+            closeResult();
+            window.open(waUrl, '_blank');
+        }
+
+        function closeResult() { document.getElementById('resultModal').classList.add('hidden'); }
+
+        // --- HELP SYSTEM & METRIK PAKAR MODAL ---
+        function openHelpModal() {
+            const modal = document.getElementById('helpSystemModal');
+            const tbody = document.getElementById('help-metrics-table');
+            tbody.innerHTML = '';
+            
+            diseasesData.forEach((d, index) => {
+                let baseMetric = Math.floor(Math.random() * 40) + 50; 
+                let delay = index * 0.2; 
+                
+                tbody.innerHTML += `
+                    <tr class="border-b border-slate-700/50 hover:bg-slate-900 transition-all">
+                        <td class="p-3 font-bold text-pink-400">${d.id}</td>
+                        <td class="p-3 font-black text-cyan-400 leading-snug">${d.name}</td>
+                        <td class="p-3 text-xs leading-relaxed text-slate-300">
+                            <b>Info:</b> ${d.desc}<br>
+                            <b class="text-emerald-400">Solusi:</b> ${d.solusi}
+                        </td>
+                        <td class="p-3">
+                            <div class="w-full bg-slate-950 rounded-full h-3 md:h-4 mb-1 overflow-hidden relative border border-slate-700">
+                                <div class="bg-gradient-to-r from-cyan-500 to-pink-500 h-full rounded-full animate-grow" style="width: ${baseMetric}%; animation-delay: ${delay}s;"></div>
+                            </div>
+                            <span class="text-[9px] text-slate-400 uppercase font-bold tracking-widest"><i class="fa-solid fa-chart-line mr-1"></i> Base Score: ${baseMetric}%</span>
+                        </td>
+                    </tr>
+                `;
+            });
+            modal.classList.remove('hidden');
+        }
+
+        function closeHelpModal() { document.getElementById('helpSystemModal').classList.add('hidden'); }
+
+        // --- CHATBOT UI (PsyBot) ---
+        function toggleChatWindow() { 
+            const cw = document.getElementById('chatWindow');
+            cw.classList.toggle('hidden'); cw.classList.toggle('flex'); 
+        }
+
+        function showProgrammerInfoBot() {
+            const container = document.getElementById("chatMessages");
+            
+            container.innerHTML += `<div class="bg-pink-600 text-white p-2 md:p-2.5 rounded-xl font-sans font-bold self-end max-w-[85%] ml-auto text-[11px] md:text-xs shadow-md border border-pink-400"><i class="fa-solid fa-user-astronaut"></i> Shortcut Data Programmer</div>`;
+            
+            let infoHTML = `
+                <span class="text-[10px] md:text-[11px] block font-black mb-2 md:mb-3 border-b pb-1.5 uppercase font-tech tracking-wider text-cyan-400 border-cyan-500/30">
+                    <i class="fa-solid fa-code"></i> IDENTITAS PROGRAMMER
+                </span>
+                <div class="space-y-2.5 md:space-y-3 font-sans text-[9px] md:text-[10px] sm:text-xs text-slate-200">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-user-astronaut text-pink-400 text-sm md:text-base w-4 md:w-5 text-center shrink-0"></i>
+                        <div><span class="font-bold text-white block">Mohamad Hartadi (Adi)</span></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-brands fa-facebook text-blue-400 text-sm md:text-base w-4 md:w-5 text-center shrink-0"></i>
+                        <a href="https://www.facebook.com/m.hartadi" target="_blank" class="text-blue-400 font-bold hover:underline truncate inline-block w-[200px]">facebook.com/m.hartadi</a>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-globe text-amber-500 text-sm md:text-base w-4 md:w-5 text-center shrink-0"></i>
+                        <a href="https://newbieonline7.blogspot.com/" target="_blank" class="text-amber-400 font-bold hover:underline truncate inline-block w-[200px]">newbieonline7.blogspot.com</a>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-emerald-400 text-sm md:text-base w-4 md:w-5 text-center shrink-0"></i>
+                        <a href="https://wa.me/6282231036047" target="_blank" class="text-emerald-400 font-bold hover:underline">082231036047</a>
+                    </div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                container.innerHTML += `<div class="bg-slate-900/90 p-2.5 md:p-3 rounded-xl border border-pink-500/50 shadow-[0_0_15px_rgba(236,72,153,0.15)] max-w-[95%] md:max-w-[90%] leading-relaxed text-slate-100 text-justify font-mono text-[11px] md:text-xs">${infoHTML}</div>`;
+                container.scrollTop = container.scrollHeight;
+            }, 300);
+        }
+
+        function handleChatSubmit(e) { 
+            e.preventDefault(); 
+            const inp = document.getElementById("chatInput"); 
+            const query = inp.value.trim();
+            if(!query) return; 
+            
+            const container = document.getElementById("chatMessages");
+            container.innerHTML += `<div class="bg-cyan-600 text-white p-2 md:p-2.5 rounded-xl font-sans font-bold self-end max-w-[85%] ml-auto text-[11px] md:text-xs shadow-md border border-cyan-400"> ${query} </div>`;
+            
+            setTimeout(() => { processBotLogic(query, container); }, 500);
+            inp.value = "";
+        }
+
+        function processBotLogic(query, container) {
+            let clean = query.toLowerCase();
+            let answer = "Maaf, sistem bot psikologi belum mengerti detail tersebut. Cobalah ketik 'stres', 'depresi', atau 'cemas' untuk informasi singkat. Gunakan *Shortcut Programmer* untuk menghubungi arsitek web ini.";
+
+            if(clean.includes("stres") || clean.includes("stress")) {
+                answer = "Stres adalah hal wajar saat ada tekanan berlebih. Jangan lupa ambil napas dalam, luangkan waktu untuk relaksasi, dan ceritakan masalah Anda pada orang terpercaya.";
+            } else if(clean.includes("cemas") || clean.includes("anxiety") || clean.includes("panik")) {
+                answer = "Kecemasan bisa membuat jantung berdebar dan keringat dingin. Cobalah teknik grounding (cari 5 benda di sekitar) dan bernapas lambat. Jika terus mengganggu, kunjungi profesional.";
+            } else if(clean.includes("sedih") || clean.includes("depresi")) {
+                answer = "Perasaan sedih yang berkepanjangan mungkin merupakan tanda depresi. Anda tidak sendirian. Sangat dianjurkan untuk berbicara dengan psikolog untuk mendapat penanganan yang tepat.";
+            } else if(clean.includes("halo") || clean.includes("hai")) {
+                answer = "Halo! Saya PsyBot. Silakan jalankan modul diagnosis atau ceritakan sedikit keluhan psikologis Anda di sini.";
+            }
+
+            container.innerHTML += `
+                <div class="bg-slate-900/90 p-2.5 md:p-3 rounded-xl border border-slate-700 max-w-[95%] md:max-w-[85%] leading-relaxed text-slate-100 text-justify font-mono text-[11px] md:text-xs shadow-md">
+                    <span class="text-pink-400 text-[10px] md:text-xs block font-black mb-1"><i class="fa-solid fa-robot mr-1"></i> PSYBOT:</span>
+                    ${answer}
+                </div>`;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // --- UTILITIES (Tabs, Tooltips, Time, Screensaver, Drag) ---
+        function switchTab(tabId, btnContext) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden-ui'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden-ui');
+            
+            if(btnContext) {
+                document.querySelectorAll('.nav-btn').forEach(b => {
+                    b.className = "nav-btn whitespace-nowrap flex-shrink-0 lg:w-full text-left px-4 py-2.5 md:py-3 rounded-xl text-[var(--text-main)] hover:bg-cyan-500/10 flex items-center justify-between transition-colors border border-transparent custom-holo-trigger";
+                });
+                btnContext.className = "nav-btn whitespace-nowrap flex-shrink-0 lg:w-full text-left px-4 py-2.5 md:py-3 rounded-xl bg-cyan-600 text-white flex items-center justify-between transition-colors shadow-md custom-holo-trigger";
+            }
+        }
+
+        function setupHolographicTooltips() {
+            const tipBox = document.getElementById("holoTooltipBox");
+            document.querySelectorAll(".custom-holo-trigger").forEach(el => {
+                el.addEventListener("mouseenter", () => {
+                    // Cegah tooltip muncul di layar kecil meski ter-hover (fallback JS)
+                    if (window.innerWidth <= 768) return;
+                    tipBox.innerHTML = `<i class="fa-solid fa-bolt text-pink-400 animate-pulse mr-1"></i> ${el.getAttribute("data-holo")}`;
+                    tipBox.style.display = "block";
+                });
+                el.addEventListener("mousemove", (e) => {
+                    if (window.innerWidth <= 768) {
+                        tipBox.style.display = "none";
+                        return;
+                    }
+                    let posX = e.clientX + 15; let posY = e.clientY + 15;
+                    if (posX + tipBox.offsetWidth > window.innerWidth) posX = e.clientX - tipBox.offsetWidth - 15;
+                    if (posY + tipBox.offsetHeight > window.innerHeight) posY = e.clientY - tipBox.offsetHeight - 15;
+                    tipBox.style.left = posX + "px"; tipBox.style.top = posY + "px";
+                });
+                el.addEventListener("mouseleave", () => { tipBox.style.display = "none"; });
+            });
+            
+            // Tambahan event listener saat resize window
+            window.addEventListener("resize", () => {
+                if (window.innerWidth <= 768) {
+                    tipBox.style.display = "none";
+                }
+            });
+        }
+
+        function runTimeSynchronization() {
+            const dayArr = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+            const monthArr = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+            let tzName = Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop().toUpperCase() || "WIB";
+            
+            document.getElementById('lbl-timezone').innerText = tzName;
+            document.getElementById('scTimezoneDisplay').innerText = tzName;
+
+            setInterval(() => {
+                const current = new Date();
+                const dayStr = `${dayArr[current.getDay()]}, ${current.getDate()} ${monthArr[current.getMonth()]} ${current.getFullYear()}`;
+                const timeStr = current.toTimeString().split(' ')[0];
+                
+                document.getElementById('lbl-real-day').innerText = dayStr;
+                document.getElementById('lbl-real-clock').innerText = timeStr;
+                
+                document.getElementById('bot-large-time').innerText = timeStr;
+                document.getElementById('bot-large-day').innerText = dayStr;
+                
+                if (isScreensaverActive) {
+                    document.getElementById('scClockDisplay').innerText = timeStr;
+                    document.getElementById('scDateDisplay').innerText = dayStr;
+                }
+            }, 1000);
+        }
+
+        function setupScreensaverWatchdog() {
+            const interrupt = () => {
+                systemIdleTimeSeconds = 0;
+                if(isScreensaverActive) {
+                    isScreensaverActive = false;
+                    const scNode = document.getElementById("monsoonTechScreensaver");
+                    scNode.classList.remove("opacity-100"); scNode.classList.add("opacity-0");
+                    setTimeout(() => scNode.classList.add("hidden"), 700);
+                }
+            };
+            window.onmousemove = interrupt; window.onkeypress = interrupt; window.ontouchstart = interrupt;
+            setInterval(() => {
+                systemIdleTimeSeconds++;
+                if(systemIdleTimeSeconds >= 120 && !isScreensaverActive) triggerScreensaverManual(); 
+            }, 1000);
+        }
+
+        function triggerScreensaverManual() {
+            isScreensaverActive = true;
+            const scNode = document.getElementById("monsoonTechScreensaver");
+            scNode.classList.remove("hidden");
+            setTimeout(() => { scNode.classList.remove("opacity-0"); scNode.classList.add("opacity-100"); }, 50);
+        }
+
+        const panel = document.getElementById("draggablePanel");
+        const handle = document.getElementById("dragHandle");
+        let isDragging = false, startX, startY, initX, initY;
+        if (handle && panel) {
+            handle.addEventListener("mousedown", (e) => {
+                if(e.target.closest('button')) return; 
+                isDragging = true; startX = e.clientX || e.touches[0].clientX; startY = e.clientY || e.touches[0].clientY;
+                initX = panel.offsetLeft; initY = panel.offsetTop; 
+                if(!e.touches) e.preventDefault();
+            });
+            const moveHandler = (e) => {
+                if (!isDragging) return;
+                let currentX = e.clientX || (e.touches && e.touches[0].clientX);
+                let currentY = e.clientY || (e.touches && e.touches[0].clientY);
+                panel.style.left = (initX + (currentX - startX)) + "px"; 
+                panel.style.top = (initY + (currentY - startY)) + "px";
+                panel.style.right = "auto"; panel.style.bottom = "auto";
+                panel.style.transform = "none";
+            };
+            document.addEventListener("mousemove", moveHandler);
+            document.addEventListener("touchmove", moveHandler, {passive: false});
+            const upHandler = () => { isDragging = false; };
+            document.addEventListener("mouseup", upHandler);
+            document.addEventListener("touchend", upHandler);
+        }
+
+        function openCreatorModal() { document.getElementById('creatorModal').classList.remove('hidden'); }
+        function closeCreatorModal() { document.getElementById('creatorModal').classList.add('hidden'); }
+    </script>
+</body>
+</html>
